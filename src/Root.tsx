@@ -1,7 +1,12 @@
 import "./index.css";
-import { Composition, getStaticFiles } from "remotion";
+import { Composition, Folder, getStaticFiles } from "remotion";
 import { AIVideo, aiVideoSchema } from "./components/AIVideo";
+import {
+  EcwaIlorinTreeVideo,
+  ecwaIlorinTreeSchema,
+} from "./components/EcwaIlorinTreeVideo";
 import { FPS, INTRO_DURATION } from "./lib/constants";
+import { ECWA_VOICEOVER_DURATION_IN_FRAMES } from "./data/ecwaIlorinVoiceover";
 import { getTimelinePath, loadTimelineFromFile } from "./lib/utils";
 
 export const RemotionRoot: React.FC = () => {
@@ -12,32 +17,48 @@ export const RemotionRoot: React.FC = () => {
 
   return (
     <>
-      {timelines.map((storyName) => (
+      <Folder name="ChurchHistory">
         <Composition
-          id={storyName}
-          component={AIVideo}
+          id="ecwa-ilorin-tree"
+          component={EcwaIlorinTreeVideo}
           fps={FPS}
-          width={1080}
-          height={1920}
-          schema={aiVideoSchema}
-          defaultProps={{
-            timeline: null,
-          }}
-          calculateMetadata={async ({ props }) => {
-            const { lengthFrames, timeline } = await loadTimelineFromFile(
-              getTimelinePath(storyName),
-            );
-
-            return {
-              durationInFrames: lengthFrames + INTRO_DURATION,
-              props: {
-                ...props,
-                timeline,
-              },
-            };
-          }}
+          width={1920}
+          height={1080}
+          durationInFrames={ECWA_VOICEOVER_DURATION_IN_FRAMES}
+          schema={ecwaIlorinTreeSchema}
+          defaultProps={{}}
         />
-      ))}
+      </Folder>
+
+      <Folder name="AIVideo">
+        {timelines.map((storyName) => (
+          <Composition
+            key={storyName}
+            id={storyName}
+            component={AIVideo}
+            fps={FPS}
+            width={1080}
+            height={1920}
+            schema={aiVideoSchema}
+            defaultProps={{
+              timeline: null,
+            }}
+            calculateMetadata={async ({ props }) => {
+              const { lengthFrames, timeline } = await loadTimelineFromFile(
+                getTimelinePath(storyName),
+              );
+
+              return {
+                durationInFrames: lengthFrames + INTRO_DURATION,
+                props: {
+                  ...props,
+                  timeline,
+                },
+              };
+            }}
+          />
+        ))}
+      </Folder>
     </>
   );
 };
